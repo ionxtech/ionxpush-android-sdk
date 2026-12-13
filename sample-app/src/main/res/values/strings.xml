@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">ionXpush sample</string>
+    <string name="push_channel" translatable="false">ionxpush_default</string>
+    <string name="enroll">Enable push on this device</string>
+    <string name="setup">Add your Firebase configuration and the three ionXpush Gradle properties, then rebuild the sample.</string>
+    <string name="ready">Enroll this installation to receive a Control Center test push.</string>
+    <string name="queued">Enrollment queued. In Control Center, open Send Test Push and refresh devices.</string>
+    <string name="invalid">Check the API origin, app ID and enrollment key in your build configuration.</string>
+    <string name="denied">Notification permission is required for this test. Allow notifications in system settings and try again.</string>
+</resources>

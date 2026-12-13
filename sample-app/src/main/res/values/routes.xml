@@ -1,0 +1,5 @@
+<resources>
+    <string-array name="push_routes" translatable="false">
+        <item>sample://inbox</item><item>sample://history</item>
+    </string-array>
+</resources>
