@@ -1,4 +1,5 @@
 name: SDK Slack alerts
+run-name: Slack · SDK run ${{ inputs.run_id || github.event.workflow_run.id }} · ${{ github.event.action || 'follow' }}
 on:
   workflow_run:
     workflows: ["SDK checks", "SDK release"]
@@ -12,6 +13,11 @@ on:
 permissions:
   actions: read
   contents: read
+# GitHub can emit in_progress again as jobs transition. Queue follow-ups
+# behind the first monitor. They exit silently once the SDK run is complete.
+concurrency:
+  group: slack-${{ inputs.run_id || github.event.workflow_run.id }}-${{ github.event.action == 'completed' && 'summary' || 'monitor' }}
+  cancel-in-progress: false
 jobs:
   notify:
     if: github.ref == 'refs/heads/main'

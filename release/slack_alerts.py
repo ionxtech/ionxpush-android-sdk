@@ -71,6 +71,8 @@ def report(run, jobs, seen, final=False):
         if seen.get(job["id"]) == status and not details:
             continue
         seen[job["id"]] = status
+        if final and status == "success":
+            details = []
         lines.append(f"*{name}* — {status}" + ("\n" + " · ".join(details) if details else ""))
         if status == "success":
             todo.append(after)
