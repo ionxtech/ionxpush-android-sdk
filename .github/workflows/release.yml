@@ -36,7 +36,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
       - run: python3 release/candidate.py "$GITHUB_REF_NAME" build/candidate
       - id: digest
         run: |
@@ -105,7 +106,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
       - name: Verify the published AAR and sample on an emulator
         env:
           APPROVED_MANIFEST: ${{ needs.candidate.outputs.manifest }}
