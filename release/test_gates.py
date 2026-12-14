@@ -53,6 +53,21 @@ class ReleaseGates(unittest.TestCase):
                 candidate.candidate(self.tag(), output, True)
             self.assertFalse(output.exists())
 
+    def test_candidate_archives_documented_changelog(self):
+        def package(project, args):
+            repo = Path(args[-1].split("=", 1)[1])
+            repo.mkdir()
+            (repo / "fixture.aar").write_bytes(b"test")
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(candidate, "gradle", side_effect=package), \
+             patch.object(candidate, "manifest", return_value={"fixture.aar": "test"}), patch("inspect_bundle.check"), \
+             patch.object(candidate, "consumer", return_value={}):
+            output = Path(temp) / "candidate"
+            with patch.object(candidate, "revision", return_value="test"), patch("builtins.print"):
+                candidate.candidate(self.tag(), output, True)
+            self.assertEqual((candidate.ROOT / "docs" / "CHANGELOG.md").read_bytes(),
+                             (output / "release-notes.md").read_bytes())
+
     def tag(self):
         import re
         return "v"+re.search(r'^version = "([^"]+)"$',(candidate.ROOT/"build.gradle.kts").read_text(),re.M)[1]

@@ -123,7 +123,7 @@ def candidate(tag, output, rehearsal=False):
             shutil.copyfile(repo / name, dest)
         evidence.update(tag=tag, revision=sha, rehearsal=rehearsal, files=hashes)
         (output / "candidate.json").write_text(json.dumps(evidence, indent=2)+"\n")
-        shutil.copyfile(ROOT / "CHANGELOG.md", output / "release-notes.md")
+        shutil.copyfile(ROOT / "docs" / "CHANGELOG.md", output / "release-notes.md")
         print(json.dumps(evidence, indent=2))
 
 

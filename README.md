@@ -1,14 +1,34 @@
 # ionXpush Android SDK
 
-**0.2.0-beta01 is a public beta for Android 6.0 (API 23) and later.** The SDK enrolls installations, handles FCM token rotation, renders notifications and reports device receipts. [Maven Central](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/) | [Verified release build](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448)
+**Android 6.0+ (API 23) · [0.2.0-beta01 on Maven Central](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/) · [Changelog](docs/CHANGELOG.md)**
 
-1. Set up a Firebase Android client and obtain the app-scoped enrollment configuration. [Firebase setup](docs/FIREBASE_SETUP.md)
-2. Install `in.ionxtech:push-android-sdk:0.2.0-beta01` from Maven Central. [Installation](docs/INSTALLATION.md)
-3. Register one messaging service. To opt into data-only delivery, configure the SDK renderer, small icon and routes. [Getting started](docs/GETTING_STARTED.md) · [Rich notifications](docs/RICH_NOTIFICATIONS.md) · [Action buttons](docs/ACTION_BUTTONS.md)
-4. Consume taps in the launcher activity. Use the sample to check permissions, channel state, enrollment and queued receipts. [Sample app](sample-app/README.md) · [Analytics](docs/ANALYTICS.md)
+ionXpush enrolls Android installations, handles Firebase Cloud Messaging (FCM) token changes, renders notifications and reports device receipts.
 
-Existing installations keep their installation UUID on upgrade. Hosts select system rendering by default. An opted-in host advertises SDK rendering on each enrollment, including token refresh.
+## Add the SDK
 
-[Configuration](docs/CONFIGURATION.md) · [API reference](docs/API_REFERENCE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Publishing](docs/PUBLISHING.md)
+Use `google()` and `mavenCentral()` in [repository settings](docs/INSTALLATION.md). Add the dependency in the app module's `build.gradle.kts`.
+
+```kotlin
+dependencies {
+    implementation("in.ionxtech:push-android-sdk:0.2.0-beta01")
+}
+```
+
+1. Match the [Firebase Android client](docs/FIREBASE_SETUP.md) to your app. Supply the API origin, app ID and mobile enrollment key through [build properties](docs/CONFIGURATION.md).
+2. [Register one messaging service and initialize the SDK](docs/GETTING_STARTED.md). Upgrades at the same enrollment endpoint keep the installation UUID.
+3. System rendering is the default. To opt into [rich notifications](docs/RICH_NOTIFICATIONS.md), configure the icon, [routes and tap handling](docs/ACTION_BUTTONS.md) before enabling the SDK renderer.
+4. [Verify a real device](docs/GETTING_STARTED.md#verify-the-first-phone) and [check receipts](docs/ANALYTICS.md). To try the UI without credentials, use the [sample's local fixture](sample-app/README.md#local-fixture).
+
+The [release workflow](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448) verified the Central AAR checksum and launched the sample in a fresh consumer. Live delivery and analytics acceptance remain open for the stable release.
+
+## Documentation
+
+| Task | Guide |
+| --- | --- |
+| Upgrade from a local Maven build | [Installation and verification](docs/INSTALLATION.md) |
+| Integrate with an existing app | [API reference](docs/API_REFERENCE.md) · [Developer handoff](docs/CONFIGURATION.md#developer-handoff) |
+| Diagnose build, delivery or analytics issues | [Troubleshooting](docs/TROUBLESHOOTING.md) |
+| Contribute and reproduce CI | [Contributing](CONTRIBUTING.md) · [Release checks](docs/RELEASE_CHECKS.md) |
+| Review and publish a release | [Publishing](docs/PUBLISHING.md) · [Approvals and Slack alerts](docs/RELEASE_APPROVAL.md) · [Attribution](docs/ATTRIBUTION.md) |
 
 The SDK, sample source and documentation are licensed under the [Apache License, Version 2.0](LICENSE).
