@@ -1,6 +1,6 @@
 # ionXpush Android SDK
 
-**0.2.0-beta01 is a public beta for Android 6.0 (API 23) and later.** The SDK enrolls installations, handles FCM token rotation, renders notifications and reports device receipts. [Maven Central](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/) ? [Verified release build](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448)
+**0.2.0-beta01 is a public beta for Android 6.0 (API 23) and later.** The SDK enrolls installations, handles FCM token rotation, renders notifications and reports device receipts. [Maven Central](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/) | [Verified release build](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448)
 
 1. Set up a Firebase Android client and obtain the app-scoped enrollment configuration. [Firebase setup](docs/FIREBASE_SETUP.md)
 2. Install `in.ionxtech:push-android-sdk:0.2.0-beta01` from Maven Central. [Installation](docs/INSTALLATION.md)

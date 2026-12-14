@@ -8,7 +8,7 @@
 | Release maintainer and namespace access | Namespace verified by the owner. Maintainer designation pending. |
 | Public source access or visibility changes | Public source distribution approved for the SDK, sample and documentation. |
 | Sample source, APK distribution and sample license scope | Sample source and documentation are included under Apache 2.0. APK distribution is outside this approval. |
-| Maven Central validation and publication | Separate approvals pending. |
+| Maven Central validation and publication | 0.2.0-beta01 was approved and published. Future versions require separate approvals. |
 
 ## Inventory for review
 

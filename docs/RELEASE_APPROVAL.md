@@ -1,6 +1,6 @@
 # Release approval and recovery
 
-The local candidate version is `0.2.0-beta01` for `in.ionxtech:push-android-sdk`. Its proposed tag is `v0.2.0-beta01`. Confirm the version is still unused and both sample and host app acceptance results are approved before creating a release tag. Maven Central coordinates are immutable. Pin consumers to a known working version if a published version is faulty, and release fixes with a new patch version.
+[0.2.0-beta01](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448) was published from tag `v0.2.0-beta01`. A fresh consumer resolved the approved AAR and launched the sample. Live FCM and host app acceptance remain pending for stable release. Confirm the version is still unused and both sample and host app acceptance results are approved before creating a release tag. Maven Central coordinates are immutable. Pin consumers to a known working version if a published version is faulty, and release fixes with a new patch version.
 
 ## Before enabling the workflow
 
