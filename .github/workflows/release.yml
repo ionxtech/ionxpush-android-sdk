@@ -20,6 +20,8 @@ concurrency:
 jobs:
   checks:
     uses: ./.github/workflows/checks.yml
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   candidate:
     needs: checks
     if: startsWith(github.ref, 'refs/tags/v')
@@ -48,6 +50,13 @@ jobs:
           name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/candidate
           if-no-files-found: error
+      - name: Slack deployment alert
+        if: github.ref_protected && (failure() || (success() && github.event_name == 'workflow_dispatch' && inputs.upload))
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Candidate"
   validate:
     needs: candidate
     if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref_protected
@@ -73,6 +82,13 @@ jobs:
           CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
           CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
         run: python3 release/portal.py validate build/approved "$GITHUB_REF_NAME" "$APPROVED_MANIFEST" --deployment "$PREVIOUS_DEPLOYMENT"
+      - name: Slack deployment alert
+        if: github.ref_protected && (success() || failure())
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Validation"
   publish:
     needs: [candidate, validate]
     environment: central-publication
@@ -91,6 +107,13 @@ jobs:
           CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
           CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
         run: python3 release/portal.py publish build/approved "$GITHUB_REF_NAME" "$APPROVED_MANIFEST" --deployment "$DEPLOYMENT"
+      - name: Slack deployment alert
+        if: github.ref_protected && (failure())
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Publication"
   public-consumer:
     needs: [candidate, publish]
     runs-on: ubuntu-24.04
@@ -123,3 +146,10 @@ jobs:
           arch: x86_64
           target: google_apis
           script: python3 release/portal.py consume build/approved "$GITHUB_REF_NAME" "$APPROVED_MANIFEST"
+      - name: Slack deployment alert
+        if: github.ref_protected && (success() || failure())
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Install check"

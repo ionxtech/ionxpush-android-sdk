@@ -1,41 +1,22 @@
-import os
 import unittest
 from unittest.mock import patch
-
-from slack_alerts import report, send
+from slack_alerts import message, send
 
 
 class Alerts(unittest.TestCase):
-    def setUp(self):
-        self.run_info = dict(name="SDK release", id=123, run_number=11,
-                             head_sha="abcdef123", head_branch="v0.2.0-beta01", status="in_progress")
-        self.job = dict(name="candidate", id=10, status="in_progress",
-                        steps=[dict(number=1, name="Run python3 release/candidate.py PRIVATE",
-                                    status="completed", conclusion="success")])
-        self.seen = {}
+    def test_quiet(self):
+        for stage in ("Build", "Android API 33", "Publication"):
+            self.assertIsNone(message(stage, "success", "main", "url"))
+        self.assertIsNone(message("Candidate", "cancelled", "main", "url"))
 
-    def message(self):
-        with patch.dict(os.environ, GITHUB_REPOSITORY="org/sdk"):
-            return report(self.run_info, [self.job], self.seen)
+    def test_milestones(self):
+        for stage, expected in (("Candidate", "approve validation"), ("Validation", "approve public"),
+                                ("Install check", "push-android-sdk:0.2.0-beta01")):
+            self.assertIn(expected, message(stage, "success", "v0.2.0-beta01", "url"))
 
-    def test_changes_only_and_no_raw_commands(self):
-        text = self.message()
-        self.assertIn("isolated consumer", text)
-        self.assertNotIn("PRIVATE", text)
-        self.assertIsNone(self.message())
-        self.job.update(status="completed", conclusion="failure")
-        self.assertIn("Inspect failed", self.message())
-
-    def test_approval_stages(self):
-        self.run_info.update(status="waiting")
-        self.assertIn("central-validation", self.message())
-        self.job.update(name="validate", conclusion="success")
-        self.assertIn("central-publication", self.message())
-
-    def test_candidate_only(self):
-        self.run_info.update(status="completed", conclusion="success")
-        self.job.update(conclusion="success")
-        self.assertIn("Candidate only", self.message())
+    def test_failures(self):
+        self.assertIn("existing Portal", message("Publication", "failure", "main", "url"))
+        self.assertIn("Published", message("Install check", "failure", "main", "url"))
 
     def test_webhook_ack(self):
         with patch("urllib.request.urlopen") as post:

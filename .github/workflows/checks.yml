@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_call:
+    secrets:
+      SLACK_WEBHOOK_URL:
+        required: false
 permissions:
   contents: read
 jobs:
@@ -22,6 +25,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
       - run: python3 release/check_wrapper.py
       - run: python3 release/test_gates.py
+      - run: python3 release/test_slack.py
       - run: ./gradlew --no-scan :lintRelease :testReleaseUnitTest :assembleRelease :sample:assembleDebug
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -30,6 +34,13 @@ jobs:
           path: |
             build/test-results/testReleaseUnitTest/*.xml
             build/reports/lint-results-release.xml
+      - name: Slack deployment alert
+        if: failure() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_protected)
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Build"
   devices:
     if: github.event_name != 'pull_request'
     needs: build
@@ -67,3 +78,10 @@ jobs:
         with:
           name: android-tests-api-${{ matrix.api }}
           path: sample-app/build/outputs/androidTest-results/connected/**/*.xml
+      - name: Slack deployment alert
+        if: failure() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_protected)
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 release/slack_alerts.py "Android API ${{ matrix.api }}"
