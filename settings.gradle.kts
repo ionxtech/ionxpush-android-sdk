@@ -15,6 +15,12 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Shared Actions runners can hit Central's per-IP download limit.
+        if (System.getenv("GITHUB_ACTIONS") == "true" && providers.gradleProperty("sdkRepository").orNull != "central") {
+            maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+                content { excludeModule("in.ionxtech", "push-android-sdk") }
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -24,6 +30,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Shared Actions runners can hit Central's per-IP download limit.
+        if (System.getenv("GITHUB_ACTIONS") == "true" && providers.gradleProperty("sdkRepository").orNull != "central") {
+            maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+                content { excludeModule("in.ionxtech", "push-android-sdk") }
+            }
+        }
         mavenCentral()
     }
 }
