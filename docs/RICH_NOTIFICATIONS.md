@@ -6,7 +6,7 @@ SDK 0.2.0-beta01 reads FCM string data containing `title` and `body` in foregrou
 
 Use a single Firebase messaging service. Register `IonXMessagingService` or delegate each message from a host service to `PushRenderer.receive(this, message)` and each token rotation to `IonXPush.refreshEnrollment(this)`. Calling both the superclass renderer and the delegate posts the same message twice.
 
-Add these entries under the host's `<application>`. Use a monochrome transparent drawable for the status-bar icon. See the [sample manifest](../sample-app/src/main/AndroidManifest.xml) and [icon](../sample-app/src/main/res/drawable/ic_push.xml).
+After [installing the beta](INSTALLATION.md), add these entries under the host's `<application>`. Keep a single channel metadata entry if you followed [Getting started](GETTING_STARTED.md). Use a monochrome drawable with a transparent background for the status-bar icon. See the [sample manifest](../sample-app/src/main/AndroidManifest.xml) and [icon](../sample-app/src/main/res/drawable/ic_push.xml).
 
 ```xml
 <meta-data android:name="com.ionxtech.push.sdkRenderer" android:value="true" />
@@ -16,7 +16,18 @@ Add these entries under the host's `<application>`. Use a monochrome transparent
     android:value="@string/ionxpush_channel" />
 ```
 
-Set the channel string to `ionxpush_default`. The worker sends `notificationRenderer: "sdk"` on every installation PUT when opted in, otherwise `"system"`. Existing saved enrollment configurations use their original UUID.
+Set the channel string to `ionxpush_default`. The worker sends `notificationRenderer: "sdk"` on every installation PUT when opted in, otherwise `"system"`. Existing saved enrollment configurations use their original UUID. Verify the selected renderer in Control Center after initialization and token refresh.
+
+## Preview without enrollment
+
+From an Activity with notification permission, pass string values to the preview API. It strips receipt IDs and skips analytics. For a real data-only message, provide both `title` and `body`. The service records a valid receipt on arrival even when incomplete data prevents rendering.
+
+```kotlin
+com.ionxtech.push.PushRenderer.preview(
+    this,
+    mapOf("title" to "Order ready", "body" to "Collect at the front desk", "badgeCount" to "1")
+)
+```
 
 ## Presentation
 

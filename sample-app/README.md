@@ -1,6 +1,20 @@
 # Run the ionXpush sample
 
-The package is `com.ionxtech.push.sample`. From the SDK root with Android SDK 36 and a device connected:
+The sample package is `com.ionxtech.push.sample`. Use JDK 21, Android SDK Platform 36 and a device running API 23 or newer. Set `ANDROID_HOME`. The following Windows commands run from the SDK root. Use `./gradlew` on macOS or Linux.
+
+## Verify the published AAR
+
+Build the standalone sample against [0.2.0-beta01 on Maven Central](../docs/INSTALLATION.md). The verification task checks the downloaded AAR against the [release run](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448).
+
+```powershell
+.\gradlew.bat -p sample-app -PsdkRepository=central -PexpectedSdkSha256=440b1767f19630cd36bc76755bd1097064be0d28fb3e141aaeb26d7333c672df verifySdkAar assembleDebug
+```
+
+To install this build on a connected phone, run `.\gradlew.bat -p sample-app -PsdkRepository=central installDebug`. The digest above applies only to this published beta.
+
+## Test local SDK changes
+
+The root project's `:sample` module depends on the SDK source in this checkout.
 
 ```powershell
 .\gradlew.bat :sample:installDebug
@@ -8,7 +22,7 @@ The package is `com.ionxtech.push.sample`. From the SDK root with Android SDK 36
 .\gradlew.bat :sample:assembleRelease
 ```
 
-The root build uses the working SDK project. To test the published AAR and POM locally, run `.\gradlew.bat bundleSdkRepository` and then `.\gradlew.bat -p sample-app assembleDebug` with `ANDROID_HOME` set. This standalone build resolves 0.2.0-beta01 from `../build/maven`. Release builds enable R8.
+To test a local Maven package, run `.\gradlew.bat bundleSdkRepository` and then `.\gradlew.bat -p sample-app assembleDebug`. Without `-PsdkRepository=central`, the standalone sample resolves the SDK exclusively from `../build/maven`. Release builds enable R8.
 
 ## Local fixture
 

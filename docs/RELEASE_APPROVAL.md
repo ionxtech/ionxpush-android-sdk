@@ -1,19 +1,42 @@
 # Release approval and recovery
 
-[0.2.0-beta01](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448) was published from tag `v0.2.0-beta01`. A fresh consumer resolved the approved AAR and launched the sample. Live FCM and host app acceptance remain pending for stable release. Confirm the version is still unused and both sample and host app acceptance results are approved before creating a release tag. Maven Central coordinates are immutable. Pin consumers to a known working version if a published version is faulty, and release fixes with a new patch version.
+The [beta release run](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448) published `0.2.0-beta01` from [`v0.2.0-beta01`](https://github.com/ionxtech/ionxpush-android-sdk/tree/v0.2.0-beta01). Its final job verified the public AAR and launched the sample. Genuine FCM delivery and host app acceptance are separate [phone checks](../sample-app/README.md#genuine-fcm-delivery).
 
-## Before enabling the workflow
+## GitHub configuration
 
-An organization administrator verifies the `in.ionxtech` Portal namespace and grants the designated maintainer publishing access. If needed, the DNS administrator places the exact Portal verification TXT record at `ionxtech.in`. Distribute the approved signing public key to a Central-supported keyserver and record its fingerprint. [Namespace registration](https://central.sonatype.org/register/namespace/) · [Signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
+The [release workflow](../.github/workflows/release.yml) uses protected `v*` tags and two GitHub environments. The tag ruleset restricts updates and deletions. Each environment accepts `v*` tags and requires a reviewer. The current settings allow self-review and administrator bypass, so these gates do not guarantee two independent reviewers.
 
-The owner must configure rules protecting release tags and two GitHub environments, **central-validation** and **central-publication**. Require owner reviewers, restrict both environments to protected release tags, disable self-approval and prevent protection bypass. Configure these in GitHub before allowing privileged workflow runs. A YAML environment name alone cannot enforce a required reviewer. Each environment needs scoped Central token username and password. Only validation needs the armored release key, passphrase and the expected public fingerprint. The exact environment variable and secret names are in the [workflow](../.github/workflows/release.yml). Keep secrets out of repository-level variables, sample build inputs and caches. The workflow does not request a build scan.
+| Location | Configuration |
+| --- | --- |
+| Both environments | Environment secrets `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD` for an authorized publisher |
+| `central-validation` only | Environment secrets `RELEASE_KEY_ASC` and `RELEASE_KEY_PASSWORD`, plus the environment **variable** `RELEASE_KEY_FINGERPRINT` |
+| Repository Actions secrets | `SLACK_WEBHOOK_URL` for the deployment channel |
+
+Keep publishing credentials out of repository-wide secrets, build properties, sample configuration, logs and caches. Keep signing backups outside the checkout. Review the workflow and scripts at the selected tag before granting access.
 
 ## Approve and inspect
 
-1. Review the [distribution decisions](ATTRIBUTION.md) and the actual [phone acceptance results](../sample-app/README.md). The app owner confirms its environment and routes. Make the tag point to the exact accepted commit.
-2. The tag runs CI and creates an unsigned candidate. Inspect the reports, source revision, notes, SHA-256 manifest and isolated sample build. Workflow dispatch on that protected tag with **upload** requests approval for a new candidate run. Identical-version releases share a concurrency group.
-3. Approve the validation environment only after reviewing this run's candidate. The job rechecks the tag, revision, file digests and manifest, signs the tested files, verifies every signature using a separate public keyring and uploads a `USER_MANAGED` deployment. It records the ID in the run summary and waits for `VALIDATED`. Review Portal errors for a failed deployment. The workflow compares the staged files to the candidate. [Portal API](https://central.sonatype.org/publish/publish-portal-api/)
-4. If an upload was interrupted, inspect the Portal deployments by coordinate and commit first. Resume with the recorded deployment ID. If the upload response was lost, find the deployment before starting another upload. A digest mismatch requires a new reviewed candidate. Do not promote an unknown deployment.
-5. Public distribution requires a separate approval in **central-publication**. The job queries status before promoting the validated ID and waits for `PUBLISHED`. After Maven Central propagation, an isolated consumer checks the published AAR digest and builds, installs and launches the sample on a clean emulator. Use the dependency and repository migration in the [installation guide](INSTALLATION.md).
+1. [Prepare the version](PUBLISHING.md#prepare-a-new-version). Push the approved tag at the reviewed commit. This runs checks and builds an unsigned candidate. A tag push alone does not upload anything.
+2. Inspect the checks, device reports, release notes, source revision and `candidate.json`. From **Actions → SDK release → Run workflow**, select the protected tag, enable **upload** and leave **deployment** empty for a first upload. The dispatch repeats checks and produces its own candidate. Runs for one ref share a concurrency group.
+3. **Validation approval.** Review the dispatched run's candidate and AAR digest. Approving `central-validation` authorizes signing and upload. The job verifies the manifest and revision, signs the files, checks signatures in a separate public keyring, uploads in `USER_MANAGED` mode and records the deployment ID. It waits for `VALIDATED` and compares staged files to the approved digests.
+4. **Publication approval.** Check that the deployment ID and version match the reviewed candidate. Approving `central-publication` authorizes public distribution. The job checks the deployment state before promotion and waits for `PUBLISHED`.
+5. **Installation check.** The final job waits for Central propagation, compares the AAR SHA-256 and builds an isolated consumer with a fresh Gradle home. It installs and launches the sample on API 36. Confirm success before announcing availability. [Installation](INSTALLATION.md)
 
-Owner approval is required before enabling remote jobs, changing visibility, uploading a validation bundle or publishing it. The local rehearsal only needs the wrapper, Android toolchain and dependency downloads. [Local commands](RELEASE_CHECKS.md)
+## Slack alerts
+
+[SDK checks](../.github/workflows/checks.yml) and [SDK release](../.github/workflows/release.yml) call the [Slack helper](../release/slack_alerts.py) inside existing jobs. There is no dedicated notification workflow, polling job or extra approval in Slack. A successful protected upload run sends three messages.
+
+| Message | What to do |
+| --- | --- |
+| Candidate ready | Inspect the dispatched candidate and review validation approval. |
+| Central validated | Verify the deployment and decide whether to publish. |
+| Published and verified | Use the dependency shown in the message. |
+
+Failed trusted checks and release jobs can send one alert per failed job with a link and suggested action. A failed install check can occur after publication. Routine successes, pull requests and individual test steps stay quiet. Alert delivery is best effort. GitHub remains the source of truth if the webhook fails. The beta release tag predates these inline alerts.
+
+## Resume or recover
+
+- **Interrupted upload.** Check the run summary and Central Portal by coordinate and revision. For a known validation deployment, rerun the dispatch with **upload** enabled and **deployment** set to its existing ID. The script checks that deployment instead of creating a new one. If the response was lost, locate the deployment before retrying.
+- **Validation failed or digests differ.** Stop and inspect the [Portal status](https://central.sonatype.org/publish/publish-portal-api/). Review a corrected candidate before continuing. Never promote an unrecognized deployment.
+- **Promotion started or completed.** Check the existing ID and publication state. For a propagation delay, retry verification. Avoid submitting another upload.
+- **Faulty published version.** Pin consumers to a known working version and prepare a new version. Preserve the original tag and artifact.

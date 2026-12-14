@@ -1,33 +1,38 @@
 # Publish the Android SDK to Maven Central
 
-The Gradle release publication builds an Android AAR with coordinates `in.ionxtech:push-android-sdk:0.2.0-beta01`. Its POM identifies ionXtech as the developer, Apache-2.0 as the license and the [SDK repository](https://github.com/ionxtech/ionxpush-android-sdk) as its source. This procedure uses the Central Publisher Portal's browser upload.
+**Current release** · [`in.ionxtech:push-android-sdk:0.2.0-beta01`](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/) · [Source tag](https://github.com/ionxtech/ionxpush-android-sdk/tree/v0.2.0-beta01) · [Successful deployment](https://github.com/ionxtech/ionxpush-android-sdk/actions/runs/49382797448)
 
-The [protected release procedure](RELEASE_APPROVAL.md) describes the repeatable CI path and separate upload and publication approvals. The commands below support local packaging and authorized manual recovery.
+For app integration, follow [Installation](INSTALLATION.md). Maintainers use [SDK release](../.github/workflows/release.yml) for new versions. Published Central coordinates are immutable.
 
-## Set up the publisher
+## Prepare a new version
 
-1. Sign in to Central Publisher Portal with a publisher account authorized for `in.ionxtech`. To claim that namespace, verify ownership of `ionxtech.in` using the DNS TXT record supplied by the portal. An existing namespace administrator can grant publisher access. [Namespace registration](https://central.sonatype.org/register/namespace/)
-2. Install GnuPG and select the ionXtech release signing key. Use `gpg --list-secret-keys --keyid-format long` to find its fingerprint. Keep the private key in your keyring and unlock it with your GPG agent when signing. Publish the **public** key to a Central-supported keyserver, for example with `gpg --keyserver keyserver.ubuntu.com --send-keys FINGERPRINT`. [Central signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
-3. In your user-level `~/.gradle/gradle.properties`, set `signing.gnupg.keyName=FINGERPRINT` to the full release fingerprint. Set `signing.gnupg.executable=gpg` or the absolute executable path if needed. On Windows use forward slashes in that path.
+1. Confirm a new version is unused. The [candidate script](../release/candidate.py) accepts `X.Y.Z` or `X.Y.Z-betaNN` with two beta digits. The Git tag must be the exact version prefixed with `v`. Use the same version in the [library](../build.gradle.kts), both standalone dependency declarations in the [sample](../sample-app/build.gradle.kts) and candidate examples. Keep published hashes tied to their original versions.
+2. Move the relevant **Unreleased** entries into a version section in [docs/CHANGELOG.md](CHANGELOG.md). Update the integration guides and review [attribution](ATTRIBUTION.md). The candidate archive includes this changelog as `release-notes.md`.
+3. Run the [release checks](RELEASE_CHECKS.md). Obtain the approved sample and host app [phone results](../sample-app/README.md#genuine-fcm-delivery) before a stable release. Record the scope and outstanding checks for a beta.
+4. Follow the [approval procedure](RELEASE_APPROVAL.md) to tag, validate, publish and verify. Use the release run's own candidate manifest when reviewing each upload.
+5. After the public consumer passes, link the published version, source tag, verification run and AAR checksum in the README, installation guide, sample instructions and changelog.
 
-## Build the release
+## Choose the right artifact
 
-Use the SDK repository at the revision you intend to release. Set the version in `build.gradle.kts` and match the README, installation guide, changelog and sample dependency to it. Each published Central version is immutable. [Central requirements](https://central.sonatype.org/publish/requirements/)
+| Output | Intended use |
+| --- | --- |
+| `build/distributions/ionxpush-android-sdk-<version>-maven.zip` | Local Maven development repository. It can contain earlier local versions. |
+| `release-candidate-<run ID>-<attempt>` | GitHub artifact with the five unsigned files, `candidate.json` and release notes. The job signs the tested bytes after approval. |
+| `build/distributions/push-android-sdk-<version>-central.zip` | Locally signed bundle for separately approved manual publication. |
 
-From the repository root on Windows with a JDK and Android SDK Platform 36 installed, run:
+## Manual recovery
+
+First [check the existing deployment](RELEASE_APPROVAL.md#resume-or-recover). Start a manual upload only if the owner approves that path and there is no deployment to resume.
+
+1. Use the reviewed revision and the [release toolchain](RELEASE_CHECKS.md). Select an authorized publisher for the [Central namespace](https://central.sonatype.org/register/namespace/). Confirm the approved public GPG key is discoverable and verify its full fingerprint. Keep private material outside the checkout. [Signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
+2. Set `signing.gnupg.keyName` to the approved fingerprint and `signing.gnupg.executable` to `gpg` or its absolute path in user-level Gradle properties. Unlock the key with the local GPG agent.
+3. Build the signed bundle from the SDK root. The Gradle tasks use local GnuPG and do not require a Portal token.
 
 ```powershell
-.\gradlew.bat testReleaseUnitTest lintRelease bundleSdkRepository
-.\gradlew.bat -p sample-app assembleDebug
-.\gradlew.bat -PcentralRelease=true bundleMavenCentral
+.\gradlew.bat --no-scan :testReleaseUnitTest :lintRelease :bundleSdkRepository
+.\gradlew.bat --no-scan -p sample-app assembleDebug
+.\gradlew.bat --no-scan -PcentralRelease=true :bundleMavenCentral
 ```
 
-On macOS or Linux use `sh gradlew` in place of `.\gradlew.bat`. The first two commands check the library and build a consumer against the local Maven release. The third signs the publication through GnuPG and writes `build/distributions/push-android-sdk-0.2.0-beta01-central.zip`. No Central token is required to create this file.
-
-Inside the Central ZIP, `in/ionxtech/push-android-sdk/0.2.0-beta01/` contains the AAR, POM, Gradle module metadata, sources JAR and Javadoc JAR, with their detached signatures and checksums. To check the signer before upload, extract the ZIP and run `gpg --verify push-android-sdk-0.2.0-beta01.aar.asc push-android-sdk-0.2.0-beta01.aar` in that directory. Compare the reported fingerprint with the release key.
-
-## Upload and verify availability
-
-1. Open **Publish Component** in the portal, enter the release coordinates as the deployment name, and upload the **-central.zip**. The separate **-maven.zip** is for local development. [Portal upload guide](https://central.sonatype.org/publish/publish-portal-upload/)
-2. Review the deployment's validation result. For an error, open its details, correct the reported issue and replace the failed deployment. Publish the validated deployment when ready for public distribution.
-3. After publication, confirm that the [0.2.0-beta01 POM](https://repo.maven.apache.org/maven2/in/ionxtech/push-android-sdk/0.2.0-beta01/push-android-sdk-0.2.0-beta01.pom) resolves. Build a consumer using only `google()` and `mavenCentral()` with the dependency from the [installation guide](INSTALLATION.md). Update the README's availability note once the artifact resolves.
+4. Extract the Central ZIP and inspect the version directory. Verify each detached signature with `gpg --verify <file>.asc <file>`. Check the AAR, POM, module metadata, sources and Javadoc against the reviewed digests and [Central requirements](https://central.sonatype.org/publish/requirements/). If a rebuild changes bytes, repeat review and consumer verification for those exact files.
+5. Use the [Portal upload guide](https://central.sonatype.org/publish/publish-portal-upload/). Record the deployment ID and wait for `VALIDATED`. Obtain separate publication approval before promotion. After `PUBLISHED`, verify the exact AAR and launch the standalone sample from Central.

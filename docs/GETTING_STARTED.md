@@ -1,6 +1,6 @@
 # Enroll a phone and send the first push
 
-Start with the [Maven dependency](INSTALLATION.md), [Firebase setup](FIREBASE_SETUP.md) and the three [build properties](CONFIGURATION.md). For a runnable implementation of this flow, see the [Kotlin sample](../sample-app/README.md).
+Install [`in.ionxtech:push-android-sdk:0.2.0-beta01`](INSTALLATION.md) from Maven Central. Use the [Kotlin sample](../sample-app/README.md#local-fixture) to try Inbox, History and Dismiss without enrollment. For real delivery, match the [Firebase client](FIREBASE_SETUP.md) and the three [build properties](CONFIGURATION.md) to the installed app and environment.
 
 ## Connect the messaging service
 
@@ -17,13 +17,13 @@ Add this inside the host manifest's `<application>`. Define `<string name="ionxp
 </service>
 ```
 
-If the app already owns a messaging service, keep a single host entry point and use the [token refresh example](API_REFERENCE.md#existing-firebase-service).
+If the app already owns a messaging service, register only that service and [delegate messages and token refresh](API_REFERENCE.md#existing-firebase-service).
 
-Add the [renderer metadata and host icon](RICH_NOTIFICATIONS.md) to receive data-only pushes. Wire the [activity tap handler](ACTION_BUTTONS.md) before selecting SDK mode.
+Keep the default system mode for basic FCM notifications. To support data-only messages, add the [renderer metadata and host icon](RICH_NOTIFICATIONS.md) and wire the [tap handler](ACTION_BUTTONS.md) before enrollment. Declare each manifest entry once.
 
 ## Initialize after enabling push
 
-The library manifest contributes `INTERNET`, `ACCESS_NETWORK_STATE` and `POST_NOTIFICATIONS`. Request notification permission in an Activity on Android 13+. Once granted, or on an earlier Android version, use the values from your build:
+The library manifest contributes `INTERNET`, `ACCESS_NETWORK_STATE` and `POST_NOTIFICATIONS`. Request notification permission in an Activity on Android 13+. Permission controls display. Call `init` when the user opts in and at startup while push remains enabled. The [sample application](../sample-app/src/main/java/com/ionxtech/push/sample/SampleApp.kt) remembers this choice.
 
 ```kotlin
 import com.ionxtech.push.IonXPush
@@ -33,11 +33,11 @@ IonXPush.init(applicationContext, BuildConfig.IONXPUSH_API_ORIGIN,
     BuildConfig.IONXPUSH_APP_ID, BuildConfig.IONXPUSH_ENROLLMENT_KEY)
 ```
 
-Returning from `init` means enrollment was queued. Leave the phone online while WorkManager retrieves its token and contacts the API.
+Returning from `init` means enrollment was queued. Leave the phone online while WorkManager retrieves its token and contacts the API. Check the [worker output](API_REFERENCE.md#enrollment-request-and-result) for `subscriberId` or `enrollmentError`.
 
 ## Verify the first phone
 
-1. Open **Send Test Push** for the same app and environment in Control Center and refresh devices. The subscriber should have `sdkEnrolled: true` and `status: "fcm_valid"`.
+1. Open **Send Test Push** for the same app and environment in Control Center and refresh devices. Look for `sdkEnrolled: true` and `status: "fcm_valid"`. If opted in, also check `notificationRenderer: "sdk"`.
 2. Select that device and send a title and body while the app is open. Look for the notification and tap it to open the launcher.
 3. Press Home, send a second push, and check the tray. An FCM message ID confirms gateway acceptance. Seeing the message on the phone confirms display.
-4. Use the app ID and enrollment key for the selected environment. The sample has its own package and needs its own registration. [Local USB setup](CONFIGURATION.md#local-api)
+4. In SDK mode, send the [two-route example](ACTION_BUTTONS.md) with destinations approved by the host. Verify cold and warm launches, then follow the [receipt checklist](ANALYTICS.md#verify-analytics). Use the [local USB setup](CONFIGURATION.md#local-api) only for a debug backend.

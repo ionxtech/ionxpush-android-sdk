@@ -1,6 +1,6 @@
 # Android SDK 0.2.0-beta01 API reference
 
-Package `com.ionxtech.push`. Both entry points are Java static methods callable from Kotlin. Kotlin uses positional arguments for these Java methods.
+Package `com.ionxtech.push` in [the published Android library](INSTALLATION.md). Kotlin calls the Java static methods with positional arguments.
 
 | API | Contract |
 | --- | --- |
@@ -9,25 +9,30 @@ Package `com.ionxtech.push`. Both entry points are Java static methods callable 
 | `IonXPush.ENROLLMENT_WORK_NAME` | Unique WorkManager chain name `ionxpush-device-enrollment`. Each call appends work. |
 | `IonXMessagingService` | Firebase messaging service supplied by the library. Register it in the host manifest for basic notifications and token updates. Its callbacks are `onNewToken(String)` and `onMessageReceived(RemoteMessage)`. |
 | `IonXMessagingService.NOTIFICATION_CHANNEL_ID` | Default channel ID `ionxpush_default`. |
-
+| `IonXMessagingService.createNotificationChannel(Context)` | Create the default notification channel on API 26+. Called during initialization and rendering. |
+| `PushRenderer.enabled(Context)` | Returns a boolean for notification permission, app settings and channel availability. On API 26+, a missing channel returns false. |
 | `PushRenderer.receive(Context, RemoteMessage)` | Delegate a genuine FCM callback from a custom service. |
 | `IonXPush.consumeOpen(Context, Intent)` | Consume a notification tap once and return an approved route or `open_app`. Returns null for unrelated or repeated intents. |
-| `IonXPush.pendingEvents(Context)` and `IonXPush.lastEvent(Context)` | Read queue depth and last captured event for the current enrollment. |
+| `IonXPush.pendingEvents(Context)` and `IonXPush.lastEvent(Context)` | Return the current enrollment's queue depth (`int`) and last captured event (`String`). With no configuration they return zero and null respectively. |
 | `PushRenderer.preview(Context, Map<String,String>)` | Display a local fixture with receipt reporting disabled. |
 
 ## Existing Firebase service
 
-If your app renders its own messages, keep that service registered and add the refresh callback to it. The worker reads the current token from Firebase. Keep any existing host token handling.
+If your app already has a service, keep that service registered. Delegate each ionXpush message once. The worker reads the current token from Firebase. Keep any existing host token handling and route unrelated messages to their usual handler.
 
 ```kotlin
 import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
 import com.ionxtech.push.IonXPush
+import com.ionxtech.push.PushRenderer
 
 class AppMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         IonXPush.refreshEnrollment(this)
     }
-    // Keep your existing onMessageReceived implementation here.
+    override fun onMessageReceived(message: RemoteMessage) {
+        PushRenderer.receive(this, message)
+    }
 }
 ```
 
@@ -35,7 +40,7 @@ Alternatively extend `IonXMessagingService` and call `super` for the SDK callbac
 
 ## Enrollment request and result
 
-The worker sends `PUT /v1/sdk/apps/:id/installations` with the enrollment key in the Bearer authorization header. The JSON body contains `installationKey` (UUID) and `fcmToken`. It includes `deviceModel` and `osVersion` when supplied. The SDK declines redirects. It accepts a 2xx response with this shape:
+The worker sends `PUT /v1/sdk/apps/:id/installations` with the enrollment key in the Bearer authorization header. The body includes `installationKey` (UUID), `fcmToken` and `notificationRenderer` (`system` or `sdk`) on startup and token refresh. It includes `deviceModel` and `osVersion` when supplied. The SDK declines redirects. A successful 2xx response has this shape.
 
 ```json
 {"success":true,"data":{"subscriberId":"dev_example"}}

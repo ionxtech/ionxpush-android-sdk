@@ -1,17 +1,45 @@
 # Reproduce SDK release checks
 
-Use JDK 21, Python 3.10 or newer and Android SDK Platform 36 with Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK path. From the checkout root:
+Use JDK 21, Python 3.10+, Android SDK Platform 36, Build Tools 35.0.0 and the checked-in Gradle 8.13 wrapper. Set `ANDROID_HOME` and put `adb` on PATH. Run from the SDK root. On Windows use `python` and `.\gradlew.bat`.
+
+## Build and test
 
 ```sh
 python3 release/check_wrapper.py
+python3 release/test_gates.py
+python3 release/test_slack.py
 ./gradlew --no-scan :lintRelease :testReleaseUnitTest :assembleRelease :sample:assembleDebug
-./gradlew --no-scan :sample:assembleRelease
-./gradlew --no-scan :sample:connectedDebugAndroidTest
+```
+
+[SDK checks](../.github/workflows/checks.yml) runs these checks for pull requests, pushes to `main` and release runs. The gate tests cover beta and stable versions, mismatched tags, failed tests, failed consumers, Windows cleanup and the release-notes archive. Slack tests use a mocked webhook. The reports include JVM XML and release lint XML.
+
+## Device matrix
+
+Use one clean Google APIs x86_64 emulator at a time for API 23, 33 and 36. These checks run on trusted branch and release builds.
+
+```sh
+./gradlew --no-scan :sample:connectedDebugAndroidTest :sample:assembleRelease
 python3 release/denied_permission.py
 ```
 
-On Windows use `python` and `.\gradlew.bat`. For the trusted-branch matrix, run the final command with one clean Google APIs x86_64 emulator connected at a time, on API 23, 33 and 36. The tests grant notification permission on API 33+ and exercise its denied state. Offline replay uses a deterministic failed transport followed by an acknowledgment. Each CI device job runs the minified build. PRs use fixture builds with no release secrets or live client configuration.
+The debug tests exercise notification rendering, distinct action intents, dismissal, enrollment identity and replay with simulated transport. The second command runs a separate denied-permission check on API 33+. The release task builds the R8-minified sample. Live Firebase and minified phone acceptance follow the [sample checklist](../sample-app/README.md#genuine-fcm-delivery).
 
-To exercise the three fail-closed paths, run `python release/test_gates.py`. For an unsigned rehearsal, set `ANDROID_HOME` and run `python release/candidate.py v0.2.0-beta01 build/rehearsal --rehearsal` using a new output directory. The tag gate requires an exact version and a clean tagged commit for an actual candidate. The consumer starts from copied sample source with an empty Gradle user home and an exclusive SDK repository. Its AAR digest must match the candidate. The output contains the five publication files, their SHA-256 values, source revision, consumer result and release notes. CI archives test XML separately.
+## Rehearse a candidate
 
-The release workflow also runs these checks on its selected tag. Device and JVM XML reports and the lint report are workflow evidence. Protect the default branch and release tags before enabling these jobs. Follow the [physical-device procedure](../sample-app/README.md) for separate live acceptance.
+Use a new output directory and the version from `build.gradle.kts`. For example, with the beta checkout run the following.
+
+```sh
+python3 release/candidate.py v0.2.0-beta01 build/rehearsal --rehearsal
+```
+
+This command produces local evidence without creating a tag or uploading anything. A real candidate requires a clean checkout at the exact matching tag. Rehearsal manifests cannot pass the protected upload check.
+
+The [candidate builder](../release/candidate.py) publishes to a temporary Maven directory, inspects the files and builds a standalone sample with an empty Gradle home. The sample resolves only that repository for the SDK and checks the expected AAR digest. CI can use Google's Maven Central mirror for other dependencies. The public consumer uses `google()` and `mavenCentral()` with no SDK fallback.
+
+| Candidate output | Evidence |
+| --- | --- |
+| `repository/` | AAR, POM, Gradle module metadata, sources and Javadoc |
+| `candidate.json` | Revision, tag, coordinate, rehearsal flag, consumer result and SHA-256 values |
+| `release-notes.md` | Exact copy of [docs/CHANGELOG.md](CHANGELOG.md) |
+
+For the published beta, [verify the Central AAR](../sample-app/README.md#verify-the-published-aar). For a new release, follow [approvals and recovery](RELEASE_APPROVAL.md).
