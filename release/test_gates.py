@@ -21,6 +21,15 @@ class ReleaseGates(unittest.TestCase):
             with self.assertRaises(PermissionError), candidate.consumer_workspace():
                 pass
 
+    def test_allowed_versions(self):
+        for v in ("1.2.3", "0.2.0-beta01", "0.2.0-SNAPSHOT", "0.2.0-beta01-extra"):
+            with patch.object(Path, "read_text", return_value=f'version = "{v}"'):
+                if v in ("1.2.3", "0.2.0-beta01"):
+                    self.assertEqual(candidate.version_for("v"+v),v)
+                else:
+                    with self.assertRaises(ValueError):
+                        candidate.version_for("v"+v)
+
     def test_mismatched_tag_stops_before_build(self):
         with patch.object(candidate, "gradle") as build, self.assertRaises(ValueError):
             candidate.candidate("v9.9.9", Path("unused"))

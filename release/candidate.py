@@ -23,7 +23,7 @@ def digest(path):
 
 def version_for(tag):
     version = re.search(r'^version = "([^"]+)"$', (ROOT / "build.gradle.kts").read_text(), re.M)[1]
-    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version) or tag != "v" + version:
+    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta[0-9]{2})?", version) or tag != "v" + version:
         raise ValueError("Release tag must equal v followed by the exact clean SDK version")
     return version
 
