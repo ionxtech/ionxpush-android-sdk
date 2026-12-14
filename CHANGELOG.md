@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 · local release candidate
+## 0.2.0-beta01 · local release candidate
 
 - Opt in to data-only notifications with pictures, a host small icon and up to three allowlisted actions.
 - Record received, displayed and attributed opens with installation-scoped, offline replay.

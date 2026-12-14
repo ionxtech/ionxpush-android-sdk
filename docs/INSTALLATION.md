@@ -1,8 +1,8 @@
-# Install SDK 0.2.0
+# Install SDK 0.2.0-beta01
 
 ## Install from Maven Central after publication
 
-The release coordinate is `in.ionxtech:push-android-sdk:0.2.0`. Once the release appears on Maven Central, these repositories are sufficient in your project's `settings.gradle.kts`:
+The release coordinate is `in.ionxtech:push-android-sdk:0.2.0-beta01`. Once the release appears on Maven Central, these repositories are sufficient in your project's `settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -17,7 +17,7 @@ Add the dependency to your app module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("in.ionxtech:push-android-sdk:0.2.0")
+    implementation("in.ionxtech:push-android-sdk:0.2.0-beta01")
 }
 ```
 
@@ -29,7 +29,7 @@ Use the Maven repository supplied by ionXtech or build it from the SDK checkout.
 .\gradlew.bat testReleaseUnitTest bundleSdkRepository
 ```
 
-On macOS or Linux use `./gradlew`. The repository is in `build/maven`. To distribute it, extract `build/distributions/ionxpush-android-sdk-0.2.0-maven.zip` and use the directory containing `in/` as the Maven root. Make that directory available on CI as well.
+On macOS or Linux use `./gradlew`. The repository is in `build/maven`. To distribute it, extract `build/distributions/ionxpush-android-sdk-0.2.0-beta01-maven.zip` and use the directory containing `in/` as the Maven root. Make that directory available on CI as well.
 
 In the consuming project's `settings.gradle.kts`, add the local repository alongside Google and Maven Central. Adjust the path for your checkout.
 

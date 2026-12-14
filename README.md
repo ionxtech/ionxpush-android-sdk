@@ -1,9 +1,9 @@
 # ionXpush Android SDK
 
-**0.2.0 is a local release candidate for Android 6.0 (API 23) and later.** The SDK enrolls installations, handles FCM token rotation, renders notifications and reports device receipts. The source is available here. Maven Central publication is pending.
+**0.2.0-beta01 is a local release candidate for Android 6.0 (API 23) and later.** The SDK enrolls installations, handles FCM token rotation, renders notifications and reports device receipts. The source is available here. Maven Central publication is pending.
 
 1. Set up a Firebase Android client and obtain the app-scoped enrollment configuration. [Firebase setup](docs/FIREBASE_SETUP.md)
-2. Install `in.ionxtech:push-android-sdk:0.2.0` from the local Maven repository. [Installation](docs/INSTALLATION.md)
+2. Install `in.ionxtech:push-android-sdk:0.2.0-beta01` from the local Maven repository. [Installation](docs/INSTALLATION.md)
 3. Register one messaging service. To opt into data-only delivery, configure the SDK renderer, small icon and routes. [Getting started](docs/GETTING_STARTED.md) · [Rich notifications](docs/RICH_NOTIFICATIONS.md) · [Action buttons](docs/ACTION_BUTTONS.md)
 4. Consume taps in the launcher activity. Use the sample to check permissions, channel state, enrollment and queued receipts. [Sample app](sample-app/README.md) · [Analytics](docs/ANALYTICS.md)
 

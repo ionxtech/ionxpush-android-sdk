@@ -19,6 +19,6 @@ Start with the correct environment's **Send Test Push → Refresh devices**. If 
 
 - **Device enrolled, no notification.** Send a plain title and body to the selected device. Check permission on Android 13+, app notification settings and channel settings. Verify the server credential belongs to the same Firebase project as the installed build.
 - **Background works, foreground silent.** Check the merged manifest for your host's registered messaging service. A host overriding `onMessageReceived` must call the SDK superclass for the basic renderer or display the notification itself.
-- **Template silent, buttons absent, or tap opens the launcher.** Verify that the installed SDK is 0.2.0, that the host opts into SDK rendering, and that each action destination matches its allowlist. [Payload behavior](RICH_NOTIFICATIONS.md)
+- **Template silent, buttons absent, or tap opens the launcher.** Verify that the installed SDK is 0.2.0-beta01, that the host opts into SDK rendering, and that each action destination matches its allowlist. [Payload behavior](RICH_NOTIFICATIONS.md)
 - **FCM accepted, dashboard has no opens.** Check the receipt ID, queue depth, connectivity, current enrollment key and launcher tap handler. Local fixtures do not send receipts. [Analytics](ANALYTICS.md)
 - **USB phone cannot reach localhost.** Check `adb devices`, start the local server, and run `adb reverse tcp:8787 tcp:8787` after connecting. Match the debug origin and Control Center environment. [Local API](CONFIGURATION.md#local-api)

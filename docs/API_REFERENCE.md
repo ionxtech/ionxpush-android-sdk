@@ -1,4 +1,4 @@
-# Android SDK 0.2.0 API reference
+# Android SDK 0.2.0-beta01 API reference
 
 Package `com.ionxtech.push`. Both entry points are Java static methods callable from Kotlin. Kotlin uses positional arguments for these Java methods.
 

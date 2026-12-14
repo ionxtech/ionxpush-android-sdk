@@ -1,6 +1,6 @@
 # Rich notifications
 
-SDK 0.2.0 reads FCM string data containing `title` and `body` in foreground and background. For foreground messages with an FCM notification block it can also use that block's title and body. Hosts using system rendering continue to receive automatic background notification messages from FCM.
+SDK 0.2.0-beta01 reads FCM string data containing `title` and `body` in foreground and background. For foreground messages with an FCM notification block it can also use that block's title and body. Hosts using system rendering continue to receive automatic background notification messages from FCM.
 
 ## Opt into data-only delivery
 

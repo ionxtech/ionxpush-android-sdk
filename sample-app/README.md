@@ -8,7 +8,7 @@ The package is `com.ionxtech.push.sample`. From the SDK root with Android SDK 36
 .\gradlew.bat :sample:assembleRelease
 ```
 
-The root build uses the working SDK project. To test the published AAR and POM locally, run `.\gradlew.bat bundleSdkRepository` and then `.\gradlew.bat -p sample-app assembleDebug` with `ANDROID_HOME` set. This standalone build resolves 0.2.0 from `../build/maven`. Release builds enable R8.
+The root build uses the working SDK project. To test the published AAR and POM locally, run `.\gradlew.bat bundleSdkRepository` and then `.\gradlew.bat -p sample-app assembleDebug` with `ANDROID_HOME` set. This standalone build resolves 0.2.0-beta01 from `../build/maven`. Release builds enable R8.
 
 ## Local fixture
 

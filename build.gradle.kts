@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "in.ionxtech"
-version = "0.2.0"
+version = "0.2.0-beta01"
 
 val sdkArtifactId = "push-android-sdk"
 val repositoryUrl = "https://github.com/ionxtech/ionxpush-android-sdk"

@@ -19,6 +19,6 @@ Update the affected guide and changelog when changing an integration contract. F
 
 ## Public SDK scope
 
-Publish the Android client, sample, and the request and response formats an installed app needs. Use example values in source, documentation and test fixtures. SDK 0.2.0 calls installation enrollment and scoped device receipt endpoints.
+Publish the Android client, sample, and the request and response formats an installed app needs. Use example values in source, documentation and test fixtures. SDK 0.2.0-beta01 calls installation enrollment and scoped device receipt endpoints.
 
 Keep Firebase service account credentials, encryption keys, database credentials, campaign execution, billing, subscription logic and administrative APIs in the private backend. Keep release signing keys and Maven Central credentials in the maintainer's keyring or release secret store. Public release artifacts may include detached signatures and checksums.

@@ -1,6 +1,6 @@
 # Release approval and recovery
 
-The local candidate version is `0.2.0` for `in.ionxtech:push-android-sdk`. Its proposed tag is `v0.2.0`. Confirm the version is still unused and both sample and host app acceptance results are approved before creating a release tag. Maven Central coordinates are immutable. Pin consumers to a known working version if a published version is faulty, and release fixes with a new patch version.
+The local candidate version is `0.2.0-beta01` for `in.ionxtech:push-android-sdk`. Its proposed tag is `v0.2.0-beta01`. Confirm the version is still unused and both sample and host app acceptance results are approved before creating a release tag. Maven Central coordinates are immutable. Pin consumers to a known working version if a published version is faulty, and release fixes with a new patch version.
 
 ## Before enabling the workflow
 

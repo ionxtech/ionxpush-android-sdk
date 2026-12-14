@@ -16,7 +16,7 @@ if (file("google-services.json").isFile) {
 val expectedSdkSha256 = providers.gradleProperty("expectedSdkSha256")
 if (expectedSdkSha256.isPresent) {
     val sdkAar = configurations.create("candidateSdkAar") { isTransitive = false }
-    dependencies.add(sdkAar.name, "in.ionxtech:push-android-sdk:0.2.0@aar")
+    dependencies.add(sdkAar.name, "in.ionxtech:push-android-sdk:0.2.0-beta01@aar")
     tasks.register("verifySdkAar") {
         doLast {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -59,7 +59,7 @@ kotlin {
 }
 
 dependencies {
-    if (project == rootProject) implementation("in.ionxtech:push-android-sdk:0.2.0")
+    if (project == rootProject) implementation("in.ionxtech:push-android-sdk:0.2.0-beta01")
     else implementation(project(":"))
     implementation("androidx.work:work-runtime:2.10.0")
     androidTestImplementation("androidx.test:runner:1.6.1")
